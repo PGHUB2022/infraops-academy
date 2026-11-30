@@ -1,0 +1,16 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const incidents={
+dns:["Users can reach the server by IP but cannot resolve its hostname.","Compare client DNS settings and nslookup results.","Check the client uses the lab DNS server; verify the DNS service and A record, then retest name resolution."],
+dhcp:["A client has a 169.254.x.x address instead of a lab lease.","Inspect ipconfig /all, DHCP scope availability and the lab network path.","Check DHCP service, scope activation, free addresses and relay if routed; renew the lease and verify configuration."],
+mask:["A client cannot reach a neighbouring subnet although its interface is up.","Compare its IP, mask and route table with the addressing plan.","Correct the incorrect mask or gateway identified by testing; verify local and routed connectivity."],
+latency:["Users report slow file transfers at peak times.","Compare baseline and current latency, loss and throughput.","Measure with authorised lab traffic, isolate the bottleneck, propose a change and retest against the baseline."]
+};
+function usableHosts(prefix){return 2**(32-prefix)-2;}
+function render(){const m=$("mode").value,v=$("version").value,t=incidents[$("ticket").value];$("labtitle").textContent=v+" — AD DS and DNS";$("guide").textContent={supported:"Follow the numbered steps one at a time. Record each result before moving on. AD DS manages domain identities; DNS resolves names.",standard:"Implement the domain and verify client-server communication. Explain why DNS is essential.",challenge:"Complete the same implementation, justify your addressing and DNS design, and evaluate redundancy and recovery."}[m];$("symptoms").textContent=t[0];$("hint").textContent=m==="supported"?t[1]:m==="standard"?"Identify the root cause, implement a justified solution and retest.":"Develop a diagnostic hypothesis, evaluate alternatives and justify your remediation.";$("solution").textContent=t[2];$("answer").open=false;}
+["mode","version","ticket"].forEach(id=>$(id).addEventListener("change",render));
+[["contrast","contrast"],["large","large"]].forEach(([id,cls])=>$(id).addEventListener("click",()=>{const on=document.documentElement.classList.toggle(cls);$(id).setAttribute("aria-pressed",String(on));}));
+$("subnet").addEventListener("submit",e=>{e.preventDefault();const p=Number($("prefix").value),n=Number($("hosts").value),correct=usableHosts(p);$("feedback").textContent=n===correct?"Correct: /"+p+" provides "+correct+" usable hosts.":"Not quite. Calculate 2 to the power of "+(32-p)+", then subtract two."});
+$("prefix").addEventListener("change",()=>{$("feedback").textContent="";$("hosts").value="";});
+$("report").addEventListener("submit",e=>{e.preventDefault();const lines=["InfraOps Academy V0.1 — student evidence","Evidence origin: student-entered, not automatically verified","Server lab selection: "+$("version").value,"Practice ticket: "+$("ticket").selectedOptions[0].textContent,...["cause","action","tests","review"].map(id=>id.toUpperCase()+"\n"+$(id).value)];const url=URL.createObjectURL(new Blob([lines.join("\n\n")],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="infraops-evidence.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+render();
