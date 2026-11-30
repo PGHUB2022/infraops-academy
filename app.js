@@ -1,6 +1,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const incidents={
+v6dns:["IPv4 name resolution works, but the client receives no IPv6 address for the server.","Compare DNS A and AAAA query results.","Verify the server IPv6 address and correct AAAA record; retest DNS and IPv6 reachability."],
+v6route:["An IPv6 client reaches local neighbours but not another subnet.","Inspect IPv6 routes and router advertisements.","Verify the advertised default router and routing policy; retest across the authorised lab subnets."],
 dns:["Users can reach the server by IP but cannot resolve its hostname.","Compare client DNS settings and nslookup results.","Check the client uses the lab DNS server; verify the DNS service and A record, then retest name resolution."],
 dhcp:["A client has a 169.254.x.x address instead of a lab lease.","Inspect ipconfig /all, DHCP scope availability and the lab network path.","Check DHCP service, scope activation, free addresses and relay if routed; renew the lease and verify configuration."],
 mask:["A client cannot reach a neighbouring subnet although its interface is up.","Compare its IP, mask and route table with the addressing plan.","Correct the incorrect mask or gateway identified by testing; verify local and routed connectivity."],
@@ -14,3 +16,6 @@ $("subnet").addEventListener("submit",e=>{e.preventDefault();const p=Number($("p
 $("prefix").addEventListener("change",()=>{$("feedback").textContent="";$("hosts").value="";});
 $("report").addEventListener("submit",e=>{e.preventDefault();const lines=["InfraOps Academy V0.1 — student evidence","Evidence origin: student-entered, not automatically verified","Server lab selection: "+$("version").value,"Practice ticket: "+$("ticket").selectedOptions[0].textContent,...["cause","action","tests","review"].map(id=>id.toUpperCase()+"\n"+$(id).value)];const url=URL.createObjectURL(new Blob([lines.join("\n\n")],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="infraops-evidence.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 render();
+const v6answers={compress:["2001:db8::10","Use the shortest canonical representation: omit leading zeros and compress the longest zero run."],expand:["2001:0db8:0000:0000:0000:0000:0000:0010","Expand to eight groups of four hexadecimal digits."],prefix:["65536","Subtract 48 from 64; the number of subnets is 2 to that power."],link:["fe80::/10","Recall the IPv6 link-local unicast prefix."],dns:["aaaa","Compare IPv4 A records with IPv6 records."]};
+$("ipv6quiz").addEventListener("submit",e=>{e.preventDefault();const q=$("ipv6q").value;const input=$("ipv6answer").value.trim().toLowerCase().replace(/,/g,"");const [expected,hint]=v6answers[q];$("ipv6feedback").textContent=input===expected?"Correct.":"Try again. "+hint;});
+$("ipv6q").addEventListener("change",()=>{$("ipv6answer").value="";$("ipv6feedback").textContent="";});
